@@ -37,11 +37,16 @@ async def main():
     if not posts:
         raise ValueError("ملف المنشورات فارغ!")
 
+    for index, post in enumerate(posts):
+        if not isinstance(post, dict) or not post.get("text") or not post.get("category"):
+            raise ValueError(f"بيانات المنشور رقم {index + 1} غير مكتملة!")
+
     now = datetime.now(timezone.utc) + timedelta(hours=3)
 
     slot = (now.hour - 3) // 2
     slot = max(0, min(slot, 9))
 
+    # اختيار المنشورات من كامل الملف، وليس أول 70 منشوراً فقط
     post_index = (
         now.date().toordinal() * 10 + slot
     ) % len(posts)
@@ -95,6 +100,7 @@ async def main():
             print("تم النشر بنجاح!")
             print("التصنيف:", post["category"])
             print("رقم المنشور:", post_index + 1)
+            print("إجمالي المنشورات:", len(posts))
             print("Message ID:", message.message_id)
             return
 
