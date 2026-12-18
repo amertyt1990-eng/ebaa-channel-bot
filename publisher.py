@@ -30,19 +30,21 @@ def test_connection():
 
 
 async def main():
+
     with open(POSTS_FILE, "r", encoding="utf-8") as file:
         posts = json.load(file)
 
-    if len(posts) < 70:
-        raise ValueError("يجب توفير 70 منشوراً على الأقل")
+    if not posts:
+        raise ValueError("ملف المنشورات فارغ!")
 
     now = datetime.now(timezone.utc) + timedelta(hours=3)
 
     slot = (now.hour - 3) // 2
     slot = max(0, min(slot, 9))
 
-    day_index = now.date().toordinal() % 7
-    post_index = day_index * 10 + slot
+    post_index = (
+        now.date().toordinal() * 10 + slot
+    ) % len(posts)
 
     if POSTED_FILE.exists():
         with open(POSTED_FILE, "r", encoding="utf-8") as file:
